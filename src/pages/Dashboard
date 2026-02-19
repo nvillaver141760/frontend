@@ -1,0 +1,23 @@
+```jsx
+import StatsCard from "../components/widgets/StatsCard";
+import WeatherWidget from "../components/WeatherWidget";
+import Chatbot from "../components/Chatbot";
+
+export default function Dashboard() {
+  return (
+    <>
+      <div className="wrow">
+        <StatsCard label="Students" value="1,240" />
+        <StatsCard label="Courses" value="86" />
+        <StatsCard label="Enrollments" value="567" />
+        <StatsCard label="Pending" value="24" />
+      </div>
+
+      <div className="dg">
+        <WeatherWidget />
+        <Chatbot />
+      </div>
+    </>
+  );
+}
+```

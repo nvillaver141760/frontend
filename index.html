@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Yuem University — Enrollment System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+:root{
+  --navy:#0b1929;--navy-mid:#112236;--navy-card:rgba(17,34,54,0.88);
+  --gold:#c9a84c;--gold-lt:#e2c87a;--gold-dim:rgba(201,168,76,0.13);
+  --gold-glow:rgba(201,168,76,0.25);--cream:#f0ead8;
+  --muted:#7a8b9a;--text:#b8c4cc;
+  --success:#52c497;--danger:#e07070;--info:#5baad4;
+  --border:rgba(201,168,76,0.18);--border-dim:rgba(201,168,76,0.08);
+  --r:16px;--r-sm:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text);-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:rgba(201,168,76,0.3);border-radius:3px}
+button,input,select{font-family:'DM Sans',sans-serif}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes slideLeft{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideRight{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* LOGIN ROOT */
+.login-root{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 70% 60% at 75% 25%,rgba(201,168,76,0.07),transparent 60%),
+             linear-gradient(160deg,#060e1a,#0b1929 60%,#091624);
+  position:relative;overflow:hidden}
+.lg{position:absolute;inset:0;
+  background-image:linear-gradient(rgba(201,168,76,0.035) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(201,168,76,0.035) 1px,transparent 1px);
+  background-size:52px 52px}
+.ldeco{position:absolute;font-family:'Playfair Display',serif;font-size:240px;font-weight:700;
+  color:rgba(201,168,76,0.025);right:-10px;bottom:-60px;line-height:1;user-select:none;pointer-events:none;z-index:1}
+
+/* AUTH CARD */
+.lcard{position:relative;z-index:2;background:rgba(17,34,54,0.92);
+  border:1px solid var(--border);border-radius:24px;padding:44px 46px;
+  width:100%;max-width:460px;backdrop-filter:blur(24px);
+  box-shadow:0 24px 64px rgba(0,0,0,0.55),inset 0 1px 0 rgba(201,168,76,0.1);
+  animation:scaleIn 0.6s cubic-bezier(0.16,1,0.3,1) both}
+.lcard.wide{max-width:520px}
+
+.lemblem{display:flex;flex-direction:column;align-items:center;margin-bottom:32px;gap:12px}
+.lcrest{width:64px;height:64px;border-radius:18px;
+  background:linear-gradient(145deg,var(--gold),var(--gold-lt));
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+  box-shadow:0 8px 32px var(--gold-glow);position:relative}
+.lcrest::after{content:'';position:absolute;inset:-3px;border-radius:21px;border:1px solid rgba(201,168,76,0.3)}
+.lemblem h1{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--cream);text-align:center}
+.lemblem p{font-size:11px;color:var(--gold);letter-spacing:2.5px;text-transform:uppercase}
+
+/* SCREEN TITLE */
+.screen-head{margin-bottom:28px}
+.screen-head h2{font-family:'Playfair Display',serif;font-size:20px;color:var(--cream);margin-bottom:4px}
+.screen-head p{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* STEP INDICATOR */
+.steps{display:flex;align-items:center;gap:6px;margin-bottom:28px}
+.step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;border:1.5px solid var(--border);color:var(--muted);transition:all 0.3s;flex-shrink:0}
+.step-dot.done{background:var(--success);border-color:var(--success);color:#0b1929}
+.step-dot.active{background:var(--gold);border-color:var(--gold);color:#0b1929;box-shadow:0 0 12px var(--gold-glow)}
+.step-line{flex:1;height:1px;background:var(--border-dim);position:relative;overflow:hidden}
+.step-line-fill{position:absolute;left:0;top:0;height:100%;background:var(--gold);transition:width 0.4s ease}
+
+/* FIELDS */
+.field{margin-bottom:18px}
+.field label{display:block;font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.field input,.field select{width:100%;background:rgba(11,25,41,0.8);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:13px 16px;color:var(--cream);font-size:14px;outline:none;
+  transition:border-color 0.2s,box-shadow 0.2s;appearance:none}
+.field input:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim)}
+.field input::placeholder{color:var(--muted)}
+.field select option{background:#112236;color:var(--cream)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field-hint{font-size:11px;color:var(--muted);margin-top:5px}
+.field-error{font-size:11px;color:var(--danger);margin-top:5px}
+.field.has-error input{border-color:var(--danger);box-shadow:0 0 0 3px rgba(224,112,112,0.12)}
+.field.has-success input{border-color:var(--success)}
+
+/* PASSWORD STRENGTH */
+.pw-strength{margin-top:8px}
+.pw-bars{display:flex;gap:4px;margin-bottom:4px}
+.pw-bar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,0.08);transition:background 0.3s}
+.pw-bar.weak{background:var(--danger)}
+.pw-bar.medium{background:var(--gold)}
+.pw-bar.strong{background:var(--success)}
+.pw-label{font-size:11px;color:var(--muted)}
+
+/* PASSWORD TOGGLE */
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:44px}
+.pw-eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:4px;
+  transition:color 0.2s}
+.pw-eye:hover{color:var(--gold)}
+
+/* OTP */
+.otp-grid{display:flex;gap:10px;justify-content:center;margin:10px 0 6px}
+.otp-box{width:52px;height:60px;background:rgba(11,25,41,0.9);border:1.5px solid var(--border);
+  border-radius:12px;text-align:center;font-size:22px;font-weight:700;color:var(--cream);
+  font-family:'DM Mono',monospace;outline:none;transition:all 0.2s;caret-color:var(--gold)}
+.otp-box:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim);background:rgba(11,25,41,1)}
+.otp-box.filled{border-color:rgba(201,168,76,0.4);background:rgba(201,168,76,0.07)}
+.otp-sent{background:rgba(82,196,151,0.1);border:1px solid rgba(82,196,151,0.25);
+  border-radius:8px;padding:10px 14px;font-size:12px;color:var(--success);
+  display:flex;align-items:center;gap:8px;margin-bottom:16px}
+
+/* BUTTONS */
+.lbtn{width:100%;padding:14px;margin-top:4px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-lt));
+  border:none;border-radius:var(--r-sm);color:#0b1929;
+  font-size:14px;font-weight:700;letter-spacing:0.5px;cursor:pointer;
+  transition:transform 0.15s,box-shadow 0.2s,opacity 0.2s;box-shadow:0 6px 20px var(--gold-glow)}
+.lbtn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 28px var(--gold-glow)}
+.lbtn:disabled{opacity:0.65;cursor:not-allowed;transform:none}
+.lbtn-ghost{width:100%;padding:13px;margin-top:8px;
+  background:transparent;border:1.5px solid var(--border);border-radius:var(--r-sm);
+  color:var(--text);font-size:14px;font-weight:500;cursor:pointer;
+  transition:all 0.2s}
+.lbtn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(11,25,41,0.3);
+  border-top-color:#0b1929;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:8px}
+
+/* LINKS / FOOTER */
+.lfooter{margin-top:18px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.8}
+.lfooter a{color:var(--gold);cursor:pointer;text-decoration:none;transition:opacity 0.2s}
+.lfooter a:hover{opacity:0.8;text-decoration:underline}
+.back-link{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);
+  cursor:pointer;margin-bottom:22px;width:fit-content;transition:color 0.2s}
+.back-link:hover{color:var(--gold)}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border-dim)}
+
+/* SUCCESS STATE */
+.success-screen{text-align:center;padding:10px 0}
+.success-icon{width:80px;height:80px;border-radius:50%;
+  background:rgba(82,196,151,0.15);border:2px solid rgba(82,196,151,0.3);
+  display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 20px;
+  animation:pulse 1.5s ease infinite}
+.success-screen h2{font-family:'Playfair Display',serif;font-size:22px;color:var(--cream);margin-bottom:10px}
+.success-screen p{font-size:13.5px;color:var(--muted);line-height:1.65;max-width:320px;margin:0 auto 24px}
+
+/* TERMS CHECKBOX */
+.check-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:18px}
+.check-row input[type=checkbox]{width:16px;height:16px;margin-top:2px;cursor:pointer;accent-color:var(--gold);flex-shrink:0}
+.check-row label{font-size:12.5px;color:var(--muted);line-height:1.5;cursor:pointer}
+.check-row label a{color:var(--gold)}
+
+/* PROGRESS BAR (create account) */
+.ca-progress{height:3px;background:rgba(201,168,76,0.1);border-radius:2px;margin-bottom:28px;overflow:hidden}
+.ca-progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-lt));
+  border-radius:2px;transition:width 0.4s cubic-bezier(0.4,0,0.2,1)}
+
+/* TOAST */
+.toast{position:fixed;top:20px;right:20px;z-index:9999;
+  background:rgba(17,34,54,0.97);border:1px solid var(--border);border-radius:12px;
+  padding:14px 20px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.4);min-width:280px;
+  animation:slideLeft 0.35s ease}
+.toast.success{border-color:rgba(82,196,151,0.3)}
+.toast.error{border-color:rgba(224,112,112,0.3)}
+.toast-icon{font-size:18px;flex-shrink:0}
+.toast-msg{font-size:13px;color:var(--cream);line-height:1.4}
+
+/* ============ APP SHELL ============ */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:248px;min-height:100vh;background:rgba(8,18,32,0.98);
+  border-right:1px solid var(--border-dim);display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;z-index:200}
+.sbh{padding:22px 18px 18px;border-bottom:1px solid var(--border-dim);display:flex;align-items:center;gap:12px}
+.sbcrest{width:40px;height:40px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(145deg,var(--gold),var(--gold-lt));
+  display:flex;align-items:center;justify-content:center;font-size:19px;
+  box-shadow:0 4px 14px var(--gold-glow)}
+.sbbrand h2{font-family:'Playfair Display',serif;font-size:14.5px;font-weight:700;color:var(--cream);line-height:1.2}
+.sbbrand p{font-size:10px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+.sbnav{flex:1;padding:16px 10px;overflow-y:auto}
+.nglbl{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);padding:12px 10px 6px;font-weight:500}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+  cursor:pointer;transition:all 0.18s;font-size:13.5px;color:var(--muted);
+  margin-bottom:1px;border:1px solid transparent}
+.ni:hover{background:rgba(25,48,76,0.6);color:var(--text)}
+.ni.active{background:var(--gold-dim);color:var(--gold);font-weight:500;border-color:rgba(201,168,76,0.2)}
+.nico{font-size:16px;width:22px;text-align:center;flex-shrink:0}
+.nbadge{margin-left:auto;background:var(--gold);color:#0b1929;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;line-height:1.4}
+.sbfoot{padding:14px 12px;border-top:1px solid var(--border-dim);display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#1a3456,#254a70);
+  border:2px solid rgba(201,168,76,0.5);
+  display:flex;align-items:center;justify-content:center;font-size:15px}
+.un{font-size:13px;font-weight:500;color:var(--cream)}
+.ur{font-size:11px;color:var(--muted)}
+.logoutbtn{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:4px;transition:color 0.2s;border-radius:6px}
+.logoutbtn:hover{color:var(--danger)}
+.main{margin-left:248px;flex:1;min-height:100vh;padding:28px 28px 48px}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px}
+.ptitle h1{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--cream)}
+.ptitle p{font-size:13px;color:var(--muted);margin-top:3px}
+.tactions{display:flex;align-items:center;gap:10px;margin-top:4px}
+.srch{display:flex;align-items:center;gap:8px;background:var(--navy-card);
+  border:1px solid var(--border-dim);border-radius:var(--r-sm);padding:9px 14px}
+.srch input{background:none;border:none;outline:none;color:var(--cream);font-size:13px;width:170px}
+.srch input::placeholder{color:var(--muted)}
+.ibtn{width:38px;height:38px;background:var(--navy-card);border:1px solid var(--border-dim);
+  border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:16px;transition:border-color 0.2s;position:relative}
+.ibtn:hover{border-color:var(--gold)}
+.ndot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--gold);border-radius:50%;border:2px solid var(--navy)}
+.card{background:var(--navy-card);border:1px solid var(--border-dim);border-radius:var(--r);
+  padding:22px;backdrop-filter:blur(12px);transition:border-color 0.2s}
+.card:hover{border-color:rgba(201,168,76,0.15)}
+.ctitle{font-size:13.5px;font-weight:600;color:var(--cream);margin-bottom:18px;
+  display:flex;align-items:center;justify-content:space-between}
+.csub{font-size:11px;color:var(--muted);font-weight:400}
+.pill{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:500}
+.ps{background:rgba(82,196,151,0.15);color:var(--success)}
+.pg{background:var(--gold-dim);color:var(--gold)}
+.wrow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.wcard{background:var(--navy-card);border:1px solid var(--border-dim);border-radius:var(--r);
+  padding:20px;position:relative;overflow:hidden;
+  transition:transform 0.2s,border-color 0.2s;animation:fadeUp 0.5s ease both}
+.wcard:hover{transform:translateY(-2px);border-color:rgba(201,168,76,0.3)}
+.wtop{position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity 0.2s}
+.wcard:hover .wtop{opacity:1}
+.wlbl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.wval{font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:var(--cream);line-height:1}
+.wchg{font-size:12px;margin-top:8px}
+.up{color:var(--success)}.dn{color:var(--danger)}
+.wico{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:40px;opacity:0.1}
+.dg{display:grid;grid-template-columns:1fr 1fr 320px;gap:18px}
+.c2{grid-column:span 2}.c3{grid-column:span 3}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);
+  font-weight:500;padding:8px 12px;border-bottom:1px solid var(--border-dim);text-align:left}
+.tbl td{padding:11px 12px;font-size:13px;color:var(--text);border-bottom:1px solid rgba(201,168,76,0.05)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(201,168,76,0.03)}
+.code{font-family:'DM Mono',monospace;font-size:12px;color:var(--gold)}
+.status{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.open{background:rgba(82,196,151,0.13);color:var(--success)}
+.full{background:rgba(224,112,112,0.13);color:var(--danger)}
+.pending{background:var(--gold-dim);color:var(--gold)}
+.mbar{height:4px;background:rgba(201,168,76,0.1);border-radius:2px;overflow:hidden;width:64px;display:inline-block;vertical-align:middle}
+.mfill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-lt));border-radius:2px}
+.ww{background:linear-gradient(160deg,rgba(25,48,76,0.9),rgba(11,25,41,0.97));text-align:center}
+.wico2{font-size:52px;line-height:1;margin-bottom:6px}
+.wtemp{font-family:'Playfair Display',serif;font-size:52px;font-weight:700;color:var(--cream);line-height:1}
+.wdesc{font-size:13px;color:var(--gold);letter-spacing:0.5px;margin-top:4px}
+.wloc{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:3px}
+.wmeta{display:flex;justify-content:center;gap:28px;margin-top:18px;padding-top:16px;border-top:1px solid var(--border-dim)}
+.wmi p{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.wmi h4{font-size:15px;font-weight:600;color:var(--cream);margin-top:3px}
+.cbody{display:flex;flex-direction:column;height:340px}
+.cmsgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.msg{display:flex;gap:8px;align-items:flex-end}
+.msg.user{flex-direction:row-reverse}
+.mav{width:26px;height:26px;border-radius:50%;flex-shrink:0;font-size:13px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--navy-mid);border:1px solid var(--border-dim)}
+.bub{max-width:82%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.55}
+.msg.bot .bub{background:rgba(17,34,54,0.9);border:1px solid var(--border-dim);border-bottom-left-radius:4px;color:var(--text)}
+.msg.user .bub{background:linear-gradient(135deg,var(--gold),var(--gold-lt));color:#0b1929;font-weight:500;border-bottom-right-radius:4px}
+.cirow{display:flex;gap:8px;margin-top:12px;border-top:1px solid var(--border-dim);padding-top:12px}
+.cinput{flex:1;background:rgba(11,25,41,0.8);border:1px solid var(--border-dim);
+  border-radius:var(--r-sm);padding:10px 14px;color:var(--cream);font-size:13px;outline:none;transition:border-color 0.2s}
+.cinput:focus{border-color:var(--gold)}
+.cinput::placeholder{color:var(--muted)}
+.csbtn{background:linear-gradient(135deg,var(--gold),var(--gold-lt));border:none;
+  border-radius:var(--r-sm);color:#0b1929;cursor:pointer;padding:10px 16px;font-size:17px;transition:opacity 0.2s}
+.csbtn:hover{opacity:0.85}
+.tabs{display:flex;gap:6px;margin-bottom:20px}
+.tab{padding:8px 18px;border-radius:8px;font-size:13px;cursor:pointer;
+  border:1px solid var(--border-dim);color:var(--muted);background:none;transition:all 0.18s}
+.tab.active{background:var(--gold-dim);color:var(--gold);border-color:rgba(201,168,76,0.3);font-weight:500}
+.egrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ecard{background:var(--navy-card);border:1px solid var(--border-dim);
+  border-radius:14px;padding:18px;cursor:pointer;transition:all 0.2s}
+.ecard:hover{border-color:rgba(201,168,76,0.3);transform:translateY(-1px)}
+.ecard.enrolled{border-color:var(--gold);background:rgba(201,168,76,0.06)}
+.ecode{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);margin-bottom:5px}
+.ename{font-size:14px;font-weight:600;color:var(--cream);margin-bottom:3px}
+.edept{font-size:12px;color:var(--muted);margin-bottom:12px}
+.pbar{height:5px;background:rgba(201,168,76,0.1);border-radius:3px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-lt));border-radius:3px;transition:width 0.4s}
+.emeta{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:11px}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(201,168,76,0.06)}
+.srow:last-child{border-bottom:none}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.slbl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);
+  margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border-dim)}
+.setrow{display:flex;align-items:center;justify-content:space-between;
+  padding:11px 0;border-bottom:1px solid rgba(201,168,76,0.05)}
+.setrow:last-child{border-bottom:none}
+.si h4{font-size:13.5px;color:var(--cream)}
+.si p{font-size:12px;color:var(--muted);margin-top:2px}
+.tgl{width:44px;height:24px;border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,0.08);border:1px solid var(--border-dim);
+  position:relative;transition:background 0.2s,border-color 0.2s;flex-shrink:0}
+.tgl.on{background:var(--gold);border-color:var(--gold)}
+.tgl::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;
+  border-radius:50%;background:white;transition:transform 0.2s;box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+.tgl.on::after{transform:translateX(20px)}
+.apibadges{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.abadge{background:rgba(11,25,41,0.7);border:1px solid var(--border-dim);border-radius:10px;padding:10px 14px;min-width:150px}
+.aname{font-size:11px;color:var(--muted);margin-bottom:4px}
+.aval{font-size:12px;font-weight:600}
+.apicode{margin-top:14px;padding:12px 16px;background:rgba(11,25,41,0.8);
+  border-radius:var(--r-sm);border:1px solid var(--border-dim);
+  font-family:'DM Mono',monospace;font-size:12px;color:var(--text);line-height:1.8}
+
+@media(max-width:1100px){.wrow{grid-template-columns:repeat(2,1fr)}.dg{grid-template-columns:1fr}.c2,.c3{grid-column:1}.rgrid{grid-template-columns:1fr}.sgrid{grid-template-columns:1fr}}
+@media(max-width:768px){.sidebar{transform:translateX(-100%)}.main{margin-left:0;padding:16px}.wrow{grid-template-columns:1fr 1fr}.egrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ─── MOCK USER STORE ───────────────────────────────────────────────────────────
+const mockUsers = [
+  { email: 'niel.villaver@yuem.edu.ph', password: 'password123', name: 'Niel Villaver', year: '2nd Year', program: 'CS' },
+  { email: 'maria.santos@yuem.edu.ph', password: 'maria2024', name: 'Maria Santos', year: '2nd Year', program: 'CS' },
+];
+let registeredUsers = [...mockUsers];
+
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+const trenD=[{m:'Aug',e:420,c:500},{m:'Sep',e:480,c:500},{m:'Oct',e:510,c:550},{m:'Nov',e:490,c:550},{m:'Dec',e:380,c:500},{m:'Jan',e:520,c:600},{m:'Feb',e:567,c:600}];
+const gradeD=[{g:'A',n:142},{g:'B',n:218},{g:'C',n:167},{g:'D',n:54},{g:'F',n:22}];
+const deptD=[{name:'CS',pct:34,color:'#c9a84c'},{name:'BUS',pct:24,color:'#5baad4'},{name:'ENG',pct:18,color:'#52c497'},{name:'MED',pct:14,color:'#e07070'},{name:'ART',pct:10,color:'#9b6fd4'}];
+const CLRS=['#c9a84c','#5baad4','#52c497','#e07070','#9b6fd4'];
+const coursesD=[{code:'CS101',name:'Intro to Computing',inst:'Dr. Reyes',slots:40,enr:38,status:'open'},{code:'CS201',name:'Data Structures',inst:'Dr. Santos',slots:35,enr:35,status:'full'},{code:'MATH101',name:'Calculus I',inst:'Prof. Luna',slots:50,enr:42,status:'open'},{code:'ENG201',name:'Tech Writing',inst:'Prof. Cruz',slots:30,enr:27,status:'pending'},{code:'CS301',name:'Algorithms',inst:'Dr. Dela Cruz',slots:35,enr:31,status:'open'},{code:'BUS101',name:'Business Comm.',inst:'Dr. Villanueva',slots:45,enr:45,status:'full'}];
+const enrollD=[{code:'CS401',name:'Machine Learning',credits:3,dept:'Computer Science',fill:0.70},{code:'CS402',name:'Web Systems',credits:3,dept:'Computer Science',fill:0.45},{code:'MATH201',name:'Linear Algebra',credits:3,dept:'Mathematics',fill:0.88},{code:'ENG301',name:'Adv. Tech Writing',credits:2,dept:'Engineering',fill:0.30},{code:'BUS201',name:'Project Management',credits:3,dept:'Business',fill:0.60},{code:'CS403',name:'Database Systems',credits:3,dept:'Computer Science',fill:0.55}];
+
+const botReply=q=>{q=q.toLowerCase();if(/enroll/.test(q))return"Enrollment is open until March 15, 2025. Head to the Enrollment section. Max 21 units this semester.";if(/grade/.test(q))return"Your grades are in Reports → Academic Performance. You have 3 completed courses this semester.";if(/course|subject/.test(q))return"Browse all courses under Student Courses. Use tabs to switch between All, My Courses, and Schedule.";if(/schedule|class|time/.test(q))return"Your next class is CS301 at 9:00 AM tomorrow, Room 204. Check Student Courses → Schedule.";if(/fee|payment|tuition|balance/.test(q))return"Your balance of ₱ 14,500 is due on March 20, 2025. See Reports → Financial Summary.";if(/hello|hi|hey/.test(q))return"Hello! 👋 I'm Yuem, your university assistant. How can I help you today?";return"I can help with enrollment, grades, schedules, and payment info. Could you be more specific?";};
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function Toast({ toast, onDone }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 3000);
+    return () => clearTimeout(t);
+  }, [toast]);
+  if (!toast) return null;
+  return (
+    <div className={`toast ${toast.type}`}>
+      <span className="toast-icon">{toast.type === 'success' ? '✅' : '⚠️'}</span>
+      <span className="toast-msg">{toast.msg}</span>
+    </div>
+  );
+}
+
+// ─── PASSWORD STRENGTH ───────────────────────────────────────────────────────
+function getStrength(pw) {
+  if (!pw) return 0;
+  let s = 0;
+  if (pw.length >= 8) s++;
+  if (/[A-Z]/.test(pw)) s++;
+  if (/[0-9]/.test(pw)) s++;
+  if (/[^A-Za-z0-9]/.test(pw)) s++;
+  return s;
+}
+function PasswordStrength({ password }) {
+  const s = getStrength(password);
+  const labels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+  const cls = s <= 1 ? 'weak' : s <= 2 ? 'medium' : 'strong';
+  if (!password) return null;
+  return (
+    <div className="pw-strength">
+      <div className="pw-bars">
+        {[1,2,3,4].map(i => (
+          <div key={i} className={`pw-bar ${i <= s ? cls : ''}`}/>
+        ))}
+      </div>
+      <div className="pw-label" style={{color: s<=1?'var(--danger)':s<=2?'var(--gold)':'var(--success)'}}>
+        {labels[s]}
+      </div>
+    </div>
+  );
+}
+
+// ─── PASSWORD INPUT ───────────────────────────────────────────────────────────
+function PasswordInput({ value, onChange, placeholder }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="pw-wrap">
+      <input type={show ? 'text' : 'password'} value={value} onChange={onChange} placeholder={placeholder || 'Enter password'} />
+      <button type="button" className="pw-eye" onClick={() => setShow(s => !s)}>{show ? '🙈' : '👁️'}</button>
+    </div>
+  );
+}
+
+// ─── OTP INPUT ────────────────────────────────────────────────────────────────
+function OTPInput({ value, onChange }) {
+  const refs = [useRef(), useRef(), useRef(), useRef(), useRef(), useRef()];
+  const digits = (value || '      ').split('');
+  const handle = (i, e) => {
+    const v = e.target.value.replace(/\D/, '').slice(-1);
+    const arr = [...digits];
+    arr[i] = v || ' ';
+    onChange(arr.join(''));
+    if (v && i < 5) refs[i + 1].current.focus();
+  };
+  const handleKey = (i, e) => {
+    if (e.key === 'Backspace' && !digits[i].trim() && i > 0) refs[i - 1].current.focus();
+  };
+  const handlePaste = e => {
+    const p = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    onChange(p.padEnd(6, ' '));
+    if (p.length > 0) refs[Math.min(p.length - 1, 5)].current.focus();
+    e.preventDefault();
+  };
+  return (
+    <div className="otp-grid">
+      {[0,1,2,3,4,5].map(i => (
+        <input key={i} ref={refs[i]} className={`otp-box ${digits[i]?.trim() ? 'filled' : ''}`}
+          maxLength={1} value={digits[i]?.trim() || ''} onChange={e => handle(i, e)}
+          onKeyDown={e => handleKey(i, e)} onPaste={handlePaste} inputMode="numeric" />
+      ))}
+    </div>
+  );
+}
+
+// ─── FORGOT PASSWORD FLOW ─────────────────────────────────────────────────────
+function ForgotPassword({ onBack, showToast }) {
+  const [step, setStep] = useState(1); // 1=email, 2=otp, 3=newpw, 4=done
+  const [email, setEmail] = useState('');
+  const [otp, setOtp] = useState('      ');
+  const [mockOtp] = useState('847291');
+  const [newPw, setNewPw] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [resendTimer, setResendTimer] = useState(0);
+
+  useEffect(() => {
+    if (resendTimer > 0) {
+      const t = setTimeout(() => setResendTimer(r => r - 1), 1000);
+      return () => clearTimeout(t);
+    }
+  }, [resendTimer]);
+
+  const stepProgress = { 1: '33%', 2: '66%', 3: '100%', 4: '100%' };
+
+  const submitEmail = () => {
+    if (!email) { setErrors({ email: 'Email is required' }); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setErrors({ email: 'Enter a valid email address' }); return; }
+    const user = registeredUsers.find(u => u.email === email);
+    if (!user) { setErrors({ email: 'No account found with this email address' }); return; }
+    setErrors({});
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      setStep(2);
+      setResendTimer(60);
+      showToast({ type: 'success', msg: `OTP sent to ${email}` });
+    }, 1400);
+  };
+
+  const submitOtp = () => {
+    const entered = otp.trim().replace(/\s/g, '');
+    if (entered.length !== 6) { setErrors({ otp: 'Please enter the complete 6-digit code' }); return; }
+    if (entered !== mockOtp) { setErrors({ otp: 'Invalid OTP. Try: 847291 (demo)' }); return; }
+    setErrors({});
+    setLoading(true);
+    setTimeout(() => { setLoading(false); setStep(3); }, 900);
+  };
+
+  const submitNewPw = () => {
+    const errs = {};
+    if (!newPw) errs.newPw = 'Password is required';
+    else if (newPw.length < 8) errs.newPw = 'Password must be at least 8 characters';
+    else if (getStrength(newPw) < 2) errs.newPw = 'Password is too weak';
+    if (!confirmPw) errs.confirmPw = 'Please confirm your password';
+    else if (newPw !== confirmPw) errs.confirmPw = 'Passwords do not match';
+    if (Object.keys(errs).length) { setErrors(errs); return; }
+    setErrors({});
+    setLoading(true);
+    setTimeout(() => {
+      const idx = registeredUsers.findIndex(u => u.email === email);
+      if (idx !== -1) registeredUsers[idx].password = newPw;
+      setLoading(false);
+      setStep(4);
+      showToast({ type: 'success', msg: 'Password reset successfully!' });
+    }, 1200);
+  };
+
+  const resendOtp = () => {
+    if (resendTimer > 0) return;
+    setResendTimer(60);
+    showToast({ type: 'success', msg: 'New OTP sent to ' + email });
+  };
+
+  return (
+    <div style={{ animation: 'slideLeft 0.4s ease' }}>
+      {step < 4 && (
+        <>
+          <div className="ca-progress">
+            <div className="ca-progress-fill" style={{ width: stepProgress[step] }} />
+          </div>
+          <div className="back-link" onClick={step === 1 ? onBack : () => setStep(s => s - 1)}>
+            ← {step === 1 ? 'Back to Sign In' : 'Go Back'}
+          </div>
+        </>
+      )}
+
+      {step === 1 && (
+        <>
+          <div className="screen-head">
+            <h2>Forgot Password?</h2>
+            <p>Enter your university email and we'll send you a verification code to reset your password.</p>
+          </div>
+          <div className={`field ${errors.email ? 'has-error' : email && !errors.email ? 'has-success' : ''}`}>
+            <label>University Email</label>
+            <input type="email" value={email} onChange={e => { setEmail(e.target.value); setErrors({}); }}
+              placeholder="yourname@yuem.edu.ph" onKeyDown={e => e.key === 'Enter' && submitEmail()} />
+            {errors.email && <div className="field-error">⚠ {errors.email}</div>}
+          </div>
+          <button className="lbtn" onClick={submitEmail} disabled={loading}>
+            {loading ? <><span className="btn-spinner"/>Sending Code…</> : 'Send Verification Code'}
+          </button>
+          <div style={{ textAlign: 'center', marginTop: 14, fontSize: 12, color: 'var(--muted)' }}>
+            Demo: use <span style={{ color: 'var(--gold)', fontFamily: 'DM Mono, monospace' }}>maria.santos@yuem.edu.ph</span>
+          </div>
+        </>
+      )}
+
+      {step === 2 && (
+        <>
+          <div className="screen-head">
+            <h2>Enter Verification Code</h2>
+            <p>We sent a 6-digit code to <strong style={{ color: 'var(--gold)' }}>{email}</strong>. Enter it below.</p>
+          </div>
+          <div className="otp-sent">
+            <span>📧</span>
+            <span>Code sent — check your inbox (demo code: <strong style={{ fontFamily: 'DM Mono, monospace' }}>847291</strong>)</span>
+          </div>
+          <OTPInput value={otp} onChange={setOtp} />
+          {errors.otp && <div className="field-error" style={{ textAlign: 'center', marginTop: 8 }}>⚠ {errors.otp}</div>}
+          <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--muted)', margin: '10px 0 18px' }}>
+            {resendTimer > 0
+              ? <span>Resend code in <span style={{ color: 'var(--gold)' }}>{resendTimer}s</span></span>
+              : <span>Didn't receive it? <a style={{ color: 'var(--gold)', cursor: 'pointer' }} onClick={resendOtp}>Resend Code</a></span>
+            }
+          </div>
+          <button className="lbtn" onClick={submitOtp} disabled={loading || otp.trim().replace(/\s/g,'').length !== 6}>
+            {loading ? <><span className="btn-spinner"/>Verifying…</> : 'Verify Code'}
+          </button>
+        </>
+      )}
+
+      {step === 3 && (
+        <>
+          <div className="screen-head">
+            <h2>Set New Password</h2>
+            <p>Choose a strong password you haven't used before.</p>
+          </div>
+          <div className={`field ${errors.newPw ? 'has-error' : ''}`}>
+            <label>New Password</label>
+            <PasswordInput value={newPw} onChange={e => { setNewPw(e.target.value); setErrors({}); }} placeholder="Minimum 8 characters" />
+            <PasswordStrength password={newPw} />
+            {errors.newPw && <div className="field-error">⚠ {errors.newPw}</div>}
+          </div>
+          <div className={`field ${errors.confirmPw ? 'has-error' : confirmPw && confirmPw === newPw ? 'has-success' : ''}`}>
+            <label>Confirm Password</label>
+            <PasswordInput value={confirmPw} onChange={e => { setConfirmPw(e.target.value); setErrors({}); }} placeholder="Re-enter your new password" />
+            {confirmPw && confirmPw === newPw && <div className="field-hint" style={{ color: 'var(--success)' }}>✓ Passwords match</div>}
+            {errors.confirmPw && <div className="field-error">⚠ {errors.confirmPw}</div>}
+          </div>
+          <button className="lbtn" onClick={submitNewPw} disabled={loading}>
+            {loading ? <><span className="btn-spinner"/>Resetting Password…</> : 'Reset Password'}
+          </button>
+        </>
+      )}
+
+      {step === 4 && (
+        <div className="success-screen" style={{ animation: 'scaleIn 0.5s ease' }}>
+          <div className="success-icon">🔓</div>
+          <h2>Password Reset!</h2>
+          <p>Your password has been updated successfully. You can now sign in with your new password.</p>
+          <button className="lbtn" onClick={onBack}>Back to Sign In</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── CREATE ACCOUNT FLOW ──────────────────────────────────────────────────────
+function CreateAccount({ onBack, showToast }) {
+  const [step, setStep] = useState(1); // 1=personal, 2=academic, 3=security, 4=verify, 5=done
+  const [form, setForm] = useState({
+    firstName: '', lastName: '', email: '', phone: '',
+    studentId: '', program: '', year: '', campus: '',
+    password: '', confirmPw: '', terms: false,
+  });
+  const [otp, setOtp] = useState('      ');
+  const [mockOtp] = useState('392847');
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [resendTimer, setResendTimer] = useState(0);
+
+  useEffect(() => {
+    if (resendTimer > 0) { const t = setTimeout(() => setResendTimer(r => r - 1), 1000); return () => clearTimeout(t); }
+  }, [resendTimer]);
+
+  const set = (k, v) => { setForm(f => ({ ...f, [k]: v })); setErrors(e => ({ ...e, [k]: '' })); };
+  const progress = { 1: '25%', 2: '50%', 3: '75%', 4: '95%', 5: '100%' };
+
+  const validateStep1 = () => {
+    const errs = {};
+    if (!form.firstName.trim()) errs.firstName = 'First name is required';
+    if (!form.lastName.trim()) errs.lastName = 'Last name is required';
+    if (!form.email) errs.email = 'Email is required';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = 'Enter a valid email address';
+    else if (registeredUsers.find(u => u.email === form.email)) errs.email = 'An account with this email already exists';
+    if (!form.phone) errs.phone = 'Phone number is required';
+    return errs;
+  };
+  const validateStep2 = () => {
+    const errs = {};
+    if (!form.studentId.trim()) errs.studentId = 'Student ID is required';
+    if (!form.program) errs.program = 'Please select your program';
+    if (!form.year) errs.year = 'Please select your year level';
+    if (!form.campus) errs.campus = 'Please select your campus';
+    return errs;
+  };
+  const validateStep3 = () => {
+    const errs = {};
+    if (!form.password) errs.password = 'Password is required';
+    else if (form.password.length < 8) errs.password = 'Password must be at least 8 characters';
+    else if (getStrength(form.password) < 2) errs.password = 'Password is too weak — add uppercase, numbers, or symbols';
+    if (!form.confirmPw) errs.confirmPw = 'Please confirm your password';
+    else if (form.password !== form.confirmPw) errs.confirmPw = 'Passwords do not match';
+    if (!form.terms) errs.terms = 'You must accept the terms and conditions';
+    return errs;
+  };
+
+  const next = () => {
+    let errs = {};
+    if (step === 1) errs = validateStep1();
+    if (step === 2) errs = validateStep2();
+    if (step === 3) errs = validateStep3();
+    if (Object.keys(errs).length) { setErrors(errs); return; }
+    if (step === 3) {
+      setLoading(true);
+      setTimeout(() => { setLoading(false); setStep(4); setResendTimer(60); showToast({ type: 'success', msg: `Verification code sent to ${form.email}` }); }, 1400);
+      return;
+    }
+    setStep(s => s + 1);
+  };
+
+  const submitOtp = () => {
+    const entered = otp.trim().replace(/\s/g, '');
+    if (entered.length !== 6) { setErrors({ otp: 'Please enter the complete 6-digit code' }); return; }
+    if (entered !== mockOtp) { setErrors({ otp: 'Invalid code. Demo code: 392847' }); return; }
+    setErrors({});
+    setLoading(true);
+    setTimeout(() => {
+      registeredUsers.push({
+        email: form.email,
+        password: form.password,
+        name: `${form.firstName} ${form.lastName}`,
+        year: form.year,
+        program: form.program,
+      });
+      setLoading(false);
+      setStep(5);
+      showToast({ type: 'success', msg: 'Account created successfully!' });
+    }, 1200);
+  };
+
+  const stepLabels = ['Personal', 'Academic', 'Security', 'Verify'];
+
+  return (
+    <div style={{ animation: 'slideLeft 0.4s ease' }}>
+      {step < 5 && (
+        <>
+          <div className="ca-progress">
+            <div className="ca-progress-fill" style={{ width: progress[step] }} />
+          </div>
+          <div className="back-link" onClick={step === 1 ? onBack : () => setStep(s => s - 1)}>
+            ← {step === 1 ? 'Back to Sign In' : 'Previous Step'}
+          </div>
+          {/* Step dots */}
+          <div className="steps" style={{ marginBottom: 24 }}>
+            {stepLabels.map((l, i) => (
+              <React.Fragment key={i}>
+                <div className={`step-dot ${i + 1 < step ? 'done' : i + 1 === step ? 'active' : ''}`}>
+                  {i + 1 < step ? '✓' : i + 1}
+                </div>
+                {i < stepLabels.length - 1 && (
+                  <div className="step-line">
+                    <div className="step-line-fill" style={{ width: i + 1 < step ? '100%' : '0%' }} />
+                  </div>
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* STEP 1 — PERSONAL INFO */}
+      {step === 1 && (
+        <>
+          <div className="screen-head">
+            <h2>Personal Information</h2>
+            <p>Start by telling us your basic details.</p>
+          </div>
+          <div className="field-row">
+            <div className={`field ${errors.firstName ? 'has-error' : ''}`}>
+              <label>First Name</label>
+              <input value={form.firstName} onChange={e => set('firstName', e.target.value)} placeholder="Juan" />
+              {errors.firstName && <div className="field-error">⚠ {errors.firstName}</div>}
+            </div>
+            <div className={`field ${errors.lastName ? 'has-error' : ''}`}>
+              <label>Last Name</label>
+              <input value={form.lastName} onChange={e => set('lastName', e.target.value)} placeholder="Dela Cruz" />
+              {errors.lastName && <div className="field-error">⚠ {errors.lastName}</div>}
+            </div>
+          </div>
+          <div className={`field ${errors.email ? 'has-error' : form.email && !errors.email ? 'has-success' : ''}`}>
+            <label>University Email</label>
+            <input type="email" value={form.email} onChange={e => set('email', e.target.value)} placeholder="yourname@yuem.edu.ph" />
+            {errors.email && <div className="field-error">⚠ {errors.email}</div>}
+          </div>
+          <div className={`field ${errors.phone ? 'has-error' : ''}`}>
+            <label>Phone Number</label>
+            <input value={form.phone} onChange={e => set('phone', e.target.value.replace(/\D/g, '').slice(0, 11))} placeholder="09XXXXXXXXX" />
+            {errors.phone && <div className="field-error">⚠ {errors.phone}</div>}
+          </div>
+          <button className="lbtn" onClick={next}>Continue →</button>
+        </>
+      )}
+
+      {/* STEP 2 — ACADEMIC INFO */}
+      {step === 2 && (
+        <>
+          <div className="screen-head">
+            <h2>Academic Details</h2>
+            <p>We need your enrollment information to set up your student account.</p>
+          </div>
+          <div className={`field ${errors.studentId ? 'has-error' : ''}`}>
+            <label>Student ID Number</label>
+            <input value={form.studentId} onChange={e => set('studentId', e.target.value)} placeholder="e.g. 2024-00001" />
+            {errors.studentId && <div className="field-error">⚠ {errors.studentId}</div>}
+            <div className="field-hint">Find this on your registration slip or school ID.</div>
+          </div>
+          <div className="field-row">
+            <div className={`field ${errors.program ? 'has-error' : ''}`}>
+              <label>Program</label>
+              <select value={form.program} onChange={e => set('program', e.target.value)}>
+                <option value="">Select…</option>
+                {['BS Computer Science','BS Information Technology','BS Business Administration','BS Engineering','BS Nursing','BA Communication','BS Mathematics'].map(p => (
+                  <option key={p} value={p.replace('BS ','').replace('BA ','').split(' ')[0]}>{p}</option>
+                ))}
+              </select>
+              {errors.program && <div className="field-error">⚠ {errors.program}</div>}
+            </div>
+            <div className={`field ${errors.year ? 'has-error' : ''}`}>
+              <label>Year Level</label>
+              <select value={form.year} onChange={e => set('year', e.target.value)}>
+                <option value="">Select…</option>
+                {['1st Year','2nd Year','3rd Year','4th Year','Irregular','Graduate'].map(y => (
+                  <option key={y} value={y}>{y}</option>
+                ))}
+              </select>
+              {errors.year && <div className="field-error">⚠ {errors.year}</div>}
+            </div>
+          </div>
+          <div className={`field ${errors.campus ? 'has-error' : ''}`}>
+            <label>Campus</label>
+            <select value={form.campus} onChange={e => set('campus', e.target.value)}>
+              <option value="">Select campus…</option>
+              {['Main Campus — General Santos City','North Campus — Koronadal','East Campus — Surallah','Online / Distance Learning'].map(c => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+            {errors.campus && <div className="field-error">⚠ {errors.campus}</div>}
+          </div>
+          <button className="lbtn" onClick={next}>Continue →</button>
+        </>
+      )}
+
+      {/* STEP 3 — SECURITY */}
+      {step === 3 && (
+        <>
+          <div className="screen-head">
+            <h2>Create Password</h2>
+            <p>Choose a strong password to secure your account.</p>
+          </div>
+          <div className={`field ${errors.password ? 'has-error' : ''}`}>
+            <label>Password</label>
+            <PasswordInput value={form.password} onChange={e => set('password', e.target.value)} placeholder="Minimum 8 characters" />
+            <PasswordStrength password={form.password} />
+            {errors.password && <div className="field-error">⚠ {errors.password}</div>}
+          </div>
+          <div className={`field ${errors.confirmPw ? 'has-error' : form.confirmPw && form.confirmPw === form.password ? 'has-success' : ''}`}>
+            <label>Confirm Password</label>
+            <PasswordInput value={form.confirmPw} onChange={e => set('confirmPw', e.target.value)} placeholder="Re-enter your password" />
+            {form.confirmPw && form.confirmPw === form.password && <div className="field-hint" style={{ color: 'var(--success)' }}>✓ Passwords match</div>}
+            {errors.confirmPw && <div className="field-error">⚠ {errors.confirmPw}</div>}
+          </div>
+          <div className="check-row">
+            <input type="checkbox" id="terms" checked={form.terms} onChange={e => set('terms', e.target.checked)} />
+            <label htmlFor="terms">
+              I agree to Yuem University's <a>Terms of Service</a> and <a>Privacy Policy</a>, and confirm that the information I've provided is accurate.
+            </label>
+          </div>
+          {errors.terms && <div className="field-error" style={{ marginTop: -12, marginBottom: 12 }}>⚠ {errors.terms}</div>}
+          <button className="lbtn" onClick={next} disabled={loading}>
+            {loading ? <><span className="btn-spinner"/>Sending Verification…</> : 'Create Account →'}
+          </button>
+        </>
+      )}
+
+      {/* STEP 4 — VERIFY EMAIL */}
+      {step === 4 && (
+        <>
+          <div className="screen-head">
+            <h2>Verify Your Email</h2>
+            <p>Enter the 6-digit code sent to <strong style={{ color: 'var(--gold)' }}>{form.email}</strong></p>
+          </div>
+          <div className="otp-sent">
+            <span>📧</span>
+            <span>Code sent — demo code: <strong style={{ fontFamily: 'DM Mono, monospace' }}>392847</strong></span>
+          </div>
+          <OTPInput value={otp} onChange={setOtp} />
+          {errors.otp && <div className="field-error" style={{ textAlign: 'center', marginTop: 8 }}>⚠ {errors.otp}</div>}
+          <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--muted)', margin: '12px 0 18px' }}>
+            {resendTimer > 0
+              ? <span>Resend in <span style={{ color: 'var(--gold)' }}>{resendTimer}s</span></span>
+              : <span>Didn't get it? <a style={{ color: 'var(--gold)', cursor: 'pointer' }} onClick={() => { setResendTimer(60); showToast({ type: 'success', msg: 'New code sent!' }); }}>Resend Code</a></span>
+            }
+          </div>
+          <button className="lbtn" onClick={submitOtp} disabled={loading || otp.trim().replace(/\s/g,'').length !== 6}>
+            {loading ? <><span className="btn-spinner"/>Verifying…</> : 'Verify & Finish'}
+          </button>
+        </>
+      )}
+
+      {/* STEP 5 — SUCCESS */}
+      {step === 5 && (
+        <div className="success-screen" style={{ animation: 'scaleIn 0.5s ease' }}>
+          <div className="success-icon">🎓</div>
+          <h2>Welcome to Yuem University!</h2>
+          <p>Your account has been created successfully for <strong style={{ color: 'var(--gold)' }}>{form.firstName} {form.lastName}</strong>. You can now sign in to access the enrollment portal.</p>
+          <div style={{ background: 'rgba(201,168,76,0.08)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 16px', marginBottom: 20, textAlign: 'left', fontSize: 13 }}>
+            <div style={{ color: 'var(--muted)', fontSize: 11, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 8 }}>Account Details</div>
+            <div style={{ color: 'var(--cream)' }}>📧 {form.email}</div>
+            <div style={{ color: 'var(--text)', marginTop: 4 }}>🎓 {form.program} · {form.year}</div>
+            <div style={{ color: 'var(--text)', marginTop: 4 }}>🆔 Student ID: {form.studentId}</div>
+          </div>
+          <button className="lbtn" onClick={onBack}>Sign In Now →</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── LOGIN ────────────────────────────────────────────────────────────────────
+function Login({ onLogin, showToast }) {
+  const [view, setView] = useState('login'); // 'login' | 'forgot' | 'register'
+  const [email, setEmail] = useState('maria.santos@yuem.edu.ph');
+  const [password, setPassword] = useState('maria2024');
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  const submit = e => {
+    e.preventDefault();
+    const errs = {};
+    if (!email) errs.email = 'Email is required';
+    if (!password) errs.password = 'Password is required';
+    if (Object.keys(errs).length) { setErrors(errs); return; }
+    setErrors({});
+    setLoading(true);
+    setTimeout(() => {
+      const user = registeredUsers.find(u => u.email === email && u.password === password);
+      setLoading(false);
+      if (user) { showToast({ type: 'success', msg: `Welcome back, ${user.name.split(' ')[0]}!` }); onLogin(user); }
+      else { setErrors({ general: 'Invalid email or password. Please try again.' }); }
+    }, 1300);
+  };
+
+  return (
+    <div className="login-root">
+      <div className="lg" />
+      <div className="ldeco">Y</div>
+      <div className={`lcard ${view !== 'login' ? 'wide' : ''}`}>
+        <div className="lemblem">
+          <div className="lcrest">🎓</div>
+          <h1>Yuem University</h1>
+          <p>Enrollment Portal</p>
+        </div>
+
+        {view === 'forgot' && <ForgotPassword onBack={() => setView('login')} showToast={showToast} />}
+        {view === 'register' && <CreateAccount onBack={() => setView('login')} showToast={showToast} />}
+
+        {view === 'login' && (
+          <form onSubmit={submit} style={{ animation: 'slideRight 0.35s ease' }}>
+            {errors.general && (
+              <div style={{ background: 'rgba(224,112,112,0.1)', border: '1px solid rgba(224,112,112,0.25)', borderRadius: 8, padding: '10px 14px', fontSize: 13, color: 'var(--danger)', marginBottom: 18, display: 'flex', alignItems: 'center', gap: 8 }}>
+                ⚠ {errors.general}
+              </div>
+            )}
+            <div className={`field ${errors.email ? 'has-error' : ''}`}>
+              <label>University Email</label>
+              <input type="email" value={email} onChange={e => { setEmail(e.target.value); setErrors({}); }} placeholder="yourname@yuem.edu.ph" />
+              {errors.email && <div className="field-error">⚠ {errors.email}</div>}
+            </div>
+            <div className={`field ${errors.password ? 'has-error' : ''}`}>
+              <label>Password</label>
+              <PasswordInput value={password} onChange={e => { setPassword(e.target.value); setErrors({}); }} />
+              {errors.password && <div className="field-error">⚠ {errors.password}</div>}
+            </div>
+            <div style={{ textAlign: 'right', marginTop: -10, marginBottom: 18 }}>
+              <a style={{ fontSize: 12.5, color: 'var(--gold)', cursor: 'pointer' }} onClick={() => setView('forgot')}>Forgot Password?</a>
+            </div>
+            <button className="lbtn" type="submit" disabled={loading}>
+              {loading ? <><span className="btn-spinner"/>Signing in…</> : 'Sign In to Portal'}
+            </button>
+            <div className="divider">or</div>
+            <button type="button" className="lbtn-ghost" onClick={() => setView('register')}>
+              🎓 Create New Account
+            </button>
+            <div className="lfooter">
+              <div>Demo accounts: <span style={{ color: 'var(--gold)', fontFamily: 'DM Mono, monospace', fontSize: 11 }}>maria.santos@yuem.edu.ph / maria2024</span></div>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── CHARTS ──────────────────────────────────────────────────────────────────
+function AreaChart({data,H=190}){const[hov,setHov]=useState(null);const W=540,PX=40,PY=14,PB=28;const maxV=Math.max(...data.map(d=>d.c))*1.12;const xs=(W-PX*2)/(data.length-1);const ys=v=>PY+(H-PB-PY)*(1-v/maxV);const pts=k=>data.map((d,i)=>[PX+i*xs,ys(d[k])]);const poly=k=>pts(k).map(p=>p.join(',')).join(' ');const areaPath=k=>{const p=pts(k);const coords=p.map(([x,y])=>`${x},${y}`).join(' L');const lastX=PX+(data.length-1)*xs;return`M${PX},${H-PB} L${coords} L${lastX},${H-PB} Z`};return(<div style={{position:'relative',width:'100%'}}><svg viewBox={`0 0 ${W} ${H}`} style={{width:'100%',height:H}}><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#c9a84c" stopOpacity="0.35"/><stop offset="100%" stopColor="#c9a84c" stopOpacity="0.02"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#5baad4" stopOpacity="0.2"/><stop offset="100%" stopColor="#5baad4" stopOpacity="0.01"/></linearGradient></defs>{[0.25,0.5,0.75,1].map(f=>(<line key={f} x1={PX} y1={PY+(H-PB-PY)*f} x2={W-PX} y2={PY+(H-PB-PY)*f} stroke="rgba(201,168,76,0.07)" strokeWidth="1"/>))}{[0,0.25,0.5,0.75,1].map(f=>(<text key={f} x={PX-6} y={PY+(H-PB-PY)*f+4} fill="#7a8b9a" fontSize="10" textAnchor="end">{Math.round(maxV*(1-f))}</text>))}<path d={areaPath('c')} fill="url(#gb)"/><path d={areaPath('e')} fill="url(#ga)"/><polyline points={poly('c')} fill="none" stroke="#5baad4" strokeWidth="1.5" strokeDasharray="5,4"/><polyline points={poly('e')} fill="none" stroke="#c9a84c" strokeWidth="2"/>{data.map((d,i)=>{const x=PX+i*xs,ye=ys(d.e);return(<g key={i}><text x={x} y={H-7} fill="#7a8b9a" fontSize="10" textAnchor="middle">{d.m}</text><circle cx={x} cy={ye} r={hov===i?5.5:3.5} fill="#c9a84c" stroke={hov===i?"rgba(201,168,76,0.4)":"none"} strokeWidth="5" style={{cursor:'pointer',transition:'r 0.15s'}} onMouseEnter={()=>setHov(i)} onMouseLeave={()=>setHov(null)}/></g>)})}{hov!==null&&<line x1={PX+hov*xs} y1={PY} x2={PX+hov*xs} y2={H-PB} stroke="rgba(201,168,76,0.18)" strokeWidth="1"/>}</svg>{hov!==null&&(<div style={{position:'absolute',left:`${(PX+hov*xs)/W*100}%`,top:0,transform:'translateX(-50%)',background:'#112236',border:'1px solid rgba(201,168,76,0.25)',borderRadius:8,padding:'7px 12px',fontSize:12,color:'var(--cream)',pointerEvents:'none',zIndex:10,whiteSpace:'nowrap'}}><div style={{color:'var(--gold)',fontWeight:600,marginBottom:3}}>{trenD[hov].m} 2024</div><div>Enrolled: <strong>{trenD[hov].e}</strong></div><div style={{color:'#5baad4'}}>Capacity: {trenD[hov].c}</div></div>)}<div style={{display:'flex',gap:18,marginTop:6,paddingLeft:4}}>{[['#c9a84c','Enrolled'],['#5baad4','Capacity (dashed)']].map(([c,l])=>(<div key={l} style={{display:'flex',alignItems:'center',gap:6,fontSize:11,color:'var(--muted)'}}><div style={{width:18,height:2,background:c,borderRadius:1,flexShrink:0}}/>{l}</div>))}</div></div>);}
+function BarChart({data,colors}){const[hov,setHov]=useState(null);const W=340,H=180,PX=36,PY=12,PB=28;const maxN=Math.max(...data.map(d=>d.n));const bW=(W-PX*2)/data.length;return(<svg viewBox={`0 0 ${W} ${H}`} style={{width:'100%',height:H}}>{[0.33,0.66,1].map(f=>(<line key={f} x1={PX} y1={PY+(H-PB-PY)*f} x2={W-PX/2} y2={PY+(H-PB-PY)*f} stroke="rgba(201,168,76,0.07)" strokeWidth="1"/>))}{data.map((d,i)=>{const bh=Math.max(4,(d.n/maxN)*(H-PB-PY));const x=PX+i*bW+bW*0.2,bw=bW*0.6,y=H-PB-bh,c=colors[i%colors.length];return(<g key={i} onMouseEnter={()=>setHov(i)} onMouseLeave={()=>setHov(null)} style={{cursor:'pointer'}}><rect x={x} y={y} width={bw} height={bh} rx={4} fill={c} opacity={hov===null||hov===i?1:0.45} style={{transition:'all 0.15s'}}/><text x={x+bw/2} y={H-8} fill="#7a8b9a" fontSize="11" textAnchor="middle">{d.g}</text>{hov===i&&<text x={x+bw/2} y={y-5} fill={c} fontSize="11" textAnchor="middle" fontWeight="600">{d.n}</text>}</g>)})}</svg>);}
+function DonutChart({data}){const[hov,setHov]=useState(null);const cx=70,cy=70,R=50,ri=32,total=data.reduce((a,d)=>a+d.pct,0);let ang=-90;const arcs=data.map(d=>{const sw=(d.pct/total)*360,st=ang;ang+=sw;return{...d,st,sw}});const pc=(a,r)=>({x:cx+r*Math.cos(a*Math.PI/180),y:cy+r*Math.sin(a*Math.PI/180)});const ap=(st,sw,or,ir)=>{const s=pc(st,or),e=pc(st+sw-0.5,or),si=pc(st,ir),ei=pc(st+sw-0.5,ir),lg=sw>180?1:0;return`M${s.x},${s.y} A${or},${or} 0 ${lg},1 ${e.x},${e.y} L${ei.x},${ei.y} A${ir},${ir} 0 ${lg},0 ${si.x},${si.y} Z`};return(<div style={{display:'flex',alignItems:'center',gap:20}}><svg viewBox="0 0 140 140" style={{width:140,height:140,flexShrink:0}}>{arcs.map((a,i)=>(<path key={i} d={ap(a.st,a.sw,hov===i?R+5:R,ri)} fill={a.color} opacity={hov!==null&&hov!==i?0.4:1} style={{cursor:'pointer',transition:'all 0.2s'}} onMouseEnter={()=>setHov(i)} onMouseLeave={()=>setHov(null)}/>))}<text x={cx} y={cy-3} textAnchor="middle" fill="var(--cream)" fontSize="16" fontWeight="700" fontFamily="Playfair Display, serif">{hov!==null?arcs[hov].pct+'%':'100%'}</text><text x={cx} y={cy+12} textAnchor="middle" fill="var(--muted)" fontSize="9">{hov!==null?arcs[hov].name:'Total'}</text></svg><div style={{flex:1}}>{data.map((d,i)=>(<div key={i} style={{display:'flex',alignItems:'center',gap:8,marginBottom:8,cursor:'default'}} onMouseEnter={()=>setHov(i)} onMouseLeave={()=>setHov(null)}><div style={{width:8,height:8,borderRadius:'50%',background:d.color,flexShrink:0}}/><span style={{fontSize:12,color:'var(--text)',flex:1}}>{d.name}</span><span style={{fontSize:12,color:d.color,fontWeight:600}}>{d.pct}%</span></div>))}</div></div>);}
+
+// ─── WEATHER / CHAT / PAGES ──────────────────────────────────────────────────
+function Weather(){return(<div className="card ww"><div className="ctitle">🌤 Campus Weather</div><div className="wico2">⛅</div><div className="wtemp">29°C</div><div className="wdesc">Partly Cloudy</div><div className="wloc">General Santos City, PH</div><div className="wmeta"><div className="wmi"><p>Humidity</p><h4>74%</h4></div><div className="wmi"><p>Wind</p><h4>14 km/h</h4></div><div className="wmi"><p>Feels Like</p><h4>32°C</h4></div></div></div>);}
+function ChatBot(){const[msgs,setMsgs]=useState([{from:'bot',text:"Hi! 👋 I'm Yuem, your university assistant. Ask me about enrollment, grades, schedules, or fees!"}]);const[inp,setInp]=useState('');const[typing,setTyping]=useState(false);const endRef=useRef(null);useEffect(()=>endRef.current?.scrollIntoView({behavior:'smooth'}),[msgs,typing]);const send=()=>{if(!inp.trim())return;const t=inp.trim();setInp('');setMsgs(m=>[...m,{from:'user',text:t}]);setTyping(true);setTimeout(()=>{setTyping(false);setMsgs(m=>[...m,{from:'bot',text:botReply(t)}]);},800);};return(<div className="card"><div className="ctitle">💬 Yuem Assistant <span className="csub">AI-powered · Mock</span></div><div className="cbody"><div className="cmsgs">{msgs.map((m,i)=>(<div key={i} className={`msg ${m.from}`}><div className="mav">{m.from==='bot'?'🎓':'👤'}</div><div className="bub">{m.text}</div></div>))}{typing&&(<div className="msg bot"><div className="mav">🎓</div><div className="bub" style={{opacity:0.6,animation:'blink 1s infinite'}}>Typing…</div></div>)}<div ref={endRef}/></div><div className="cirow"><input className="cinput" placeholder="Ask about enrollment, grades…" value={inp} onChange={e=>setInp(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()}/><button className="csbtn" onClick={send}>➤</button></div></div></div>);}
+
+function Dashboard(){return(<div><div className="wrow">{[{lbl:'Total Students',val:'3,842',chg:'↑ 12% this semester',up:true,ico:'🎓'},{lbl:'Active Courses',val:'124',chg:'↑ 8 new this term',up:true,ico:'📚'},{lbl:'Enrollments',val:'567',chg:'↓ 3% from last week',up:false,ico:'📋'},{lbl:'Completion Rate',val:'91%',chg:'↑ 4% improvement',up:true,ico:'✅'}].map((w,i)=>(<div className="wcard" key={i} style={{animationDelay:`${i*0.08}s`}}><div className="wtop"/><div className="wlbl">{w.lbl}</div><div className="wval">{w.val}</div><div className={`wchg ${w.up?'up':'dn'}`}>{w.chg}</div><div className="wico">{w.ico}</div></div>))}</div><div className="dg"><div className="card c2" style={{animation:'fadeUp 0.5s ease 0.3s both'}}><div className="ctitle">Enrollment Trend <span className="csub">Aug 2024 – Feb 2025</span></div><AreaChart data={trenD}/></div><Weather/><div className="card" style={{animation:'fadeUp 0.5s ease 0.35s both'}}><div className="ctitle">Grade Distribution <span className="csub">Current Semester</span></div><BarChart data={gradeD} colors={CLRS}/></div><div className="card" style={{animation:'fadeUp 0.5s ease 0.4s both'}}><div className="ctitle">Enrollment by Department</div><DonutChart data={deptD}/></div><ChatBot/><div className="card c2" style={{animation:'fadeUp 0.5s ease 0.45s both'}}><div className="ctitle">Recent Course Activity <span className="csub">Last 7 days</span></div><table className="tbl"><thead><tr><th>Code</th><th>Course</th><th>Instructor</th><th>Slots</th><th>Status</th></tr></thead><tbody>{coursesD.slice(0,5).map((c,i)=>(<tr key={i}><td><span className="code">{c.code}</span></td><td style={{color:'var(--cream)',fontWeight:500}}>{c.name}</td><td>{c.inst}</td><td><div style={{display:'flex',alignItems:'center',gap:8}}><div className="mbar"><div className="mfill" style={{width:`${(c.enr/c.slots)*100}%`}}/></div><span style={{fontSize:12}}>{c.enr}/{c.slots}</span></div></td><td><span className={`status ${c.status}`}>{c.status}</span></td></tr>))}</tbody></table></div></div></div>);}
+function CoursesPage(){const[tab,setTab]=useState('all');const list=tab==='my'?coursesD.slice(0,3):coursesD;return(<div><div className="tabs">{[['all','All Courses'],['my','My Courses'],['schedule','Schedule']].map(([t,l])=>(<button key={t} className={`tab ${tab===t?'active':''}`} onClick={()=>setTab(t)}>{l}</button>))}</div><div className="card"><div className="ctitle">{tab==='schedule'?'Class Schedule':tab==='my'?'My Enrolled Courses':'All Available Courses'}<span className="csub">{tab==='schedule'?'2nd Semester 2024–2025':`${list.length} courses`}</span></div>{tab==='schedule'?(<div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:10}}>{['Mon','Tue','Wed','Thu','Fri'].map((day,di)=>(<div key={day} style={{background:'rgba(11,25,41,0.5)',borderRadius:10,padding:12}}><div style={{fontSize:10,letterSpacing:1,textTransform:'uppercase',color:'var(--gold)',marginBottom:10}}>{day}</div>{coursesD.filter((_,i)=>i%5===di).map((c,i)=>(<div key={i} style={{background:'var(--gold-dim)',border:'1px solid var(--border-dim)',borderRadius:8,padding:'8px 10px',marginBottom:8}}><div style={{fontSize:10,color:'var(--gold)',fontFamily:'DM Mono,monospace'}}>{c.code}</div><div style={{fontSize:12,color:'var(--cream)',marginTop:2}}>{c.name}</div><div style={{fontSize:11,color:'var(--muted)',marginTop:2}}>{['7:00 AM','9:00 AM','11:00 AM'][i]||'1:00 PM'}</div></div>))}</div>))}</div>):(<table className="tbl"><thead><tr><th>Code</th><th>Course Name</th><th>Instructor</th><th>Slots</th><th>Status</th></tr></thead><tbody>{list.map((c,i)=>(<tr key={i}><td><span className="code">{c.code}</span></td><td style={{color:'var(--cream)',fontWeight:500}}>{c.name}</td><td>{c.inst}</td><td><div style={{display:'flex',alignItems:'center',gap:8}}><div className="mbar"><div className="mfill" style={{width:`${(c.enr/c.slots)*100}%`}}/></div><span style={{fontSize:12}}>{c.enr}/{c.slots}</span></div></td><td><span className={`status ${c.status}`}>{c.status}</span></td></tr>))}</tbody></table>)}</div></div>);}
+function EnrollmentPage(){const[enrolled,setEnrolled]=useState(new Set());const toggle=code=>setEnrolled(s=>{const n=new Set(s);n.has(code)?n.delete(code):n.add(code);return n;});const units=[...enrolled].reduce((a,c)=>a+(enrollD.find(x=>x.code===c)?.credits||0),0);return(<div><div className="card" style={{marginBottom:18}}><div className="ctitle">Enrollment Period <span className="pill ps">● Open</span></div><div style={{display:'flex',gap:36,flexWrap:'wrap'}}>{[['Period','2nd Sem 2024–2025'],['Deadline','March 15, 2025'],['Max Units','21'],['Enrolled Units',`${units} units`]].map(([k,v])=>(<div key={k}><div style={{fontSize:10,color:'var(--muted)',letterSpacing:1,textTransform:'uppercase',marginBottom:5}}>{k}</div><div style={{fontSize:16,fontWeight:600,color:k==='Enrolled Units'?'var(--gold)':'var(--cream)'}}>{v}</div></div>))}</div></div><div style={{fontSize:12,color:'var(--muted)',marginBottom:14}}>Click a card to <strong style={{color:'var(--gold)'}}>enroll</strong> or <strong style={{color:'var(--danger)'}}>drop</strong> · {enrolled.size} course{enrolled.size!==1?'s':''} selected</div><div className="egrid">{enrollD.map((c,i)=>{const isIn=enrolled.has(c.code);return(<div key={i} className={`ecard ${isIn?'enrolled':''}`} onClick={()=>toggle(c.code)}><div style={{display:'flex',justifyContent:'space-between',marginBottom:5}}><div className="ecode">{c.code}</div>{isIn&&<span className="pill ps" style={{fontSize:10,padding:'2px 9px'}}>✓ Enrolled</span>}</div><div className="ename">{c.name}</div><div className="edept">{c.dept} · {c.credits} units</div><div className="pbar"><div className="pfill" style={{width:`${c.fill*100}%`}}/></div><div className="emeta"><span style={{color:'var(--muted)'}}>{Math.round(c.fill*100)}% full</span><span style={{color:c.fill>0.85?'var(--danger)':'var(--success)',fontWeight:500}}>{c.fill>0.85?'⚠ Almost Full':'● Slots Available'}</span></div></div>);})}</div></div>);}
+function ReportsPage(){return(<div><div className="rgrid"><div className="card"><div className="ctitle">Grade Distribution <span className="csub">Current Semester</span></div><BarChart data={gradeD} colors={CLRS}/></div><div className="card"><div className="ctitle">Enrollment by Department</div><DonutChart data={deptD}/></div><div className="card">{/* Student Summary */}<div className="ctitle">Student Summary</div>{[['Total Enrolled','3,842'],['Active This Semester','2,914'],['Academic Probation','43'],["Dean's Lister",'218'],['Graduating This Sem','341']].map(([k,v])=>(<div className="srow" key={k}><span style={{fontSize:13,color:'var(--text)'}}>{k}</span><span style={{fontSize:13,fontWeight:600,color:'var(--cream)'}}>{v}</span></div>))}</div><div className="card"><div className="ctitle">Financial Summary</div>{[['Tuition Collected','₱ 12.4M'],['Pending Payments','₱ 1.2M'],['Scholarships','₱ 2.1M'],['Students w/ Balance','127'],['Payment Deadline','Mar 20, 2025']].map(([k,v])=>(<div className="srow" key={k}><span style={{fontSize:13,color:'var(--text)'}}>{k}</span><span style={{fontSize:13,fontWeight:600,color:'var(--cream)'}}>{v}</span></div>))}</div><div className="card c2"><div className="ctitle">Enrollment Trend <span className="csub">Aug 2024 – Feb 2025</span></div><AreaChart data={trenD} H={180}/></div></div></div>);}
+function SettingsPage({user}){const[tog,setTog]=useState({notifs:true,email:true,dark:true,twofa:false,maint:false});const flip=k=>setTog(t=>({...t,[k]:!t[k]}));return(<div><div className="sgrid"><div className="card"><div className="slbl">Notifications</div>{[['notifs','Push Notifications','Receive in-app alerts'],['email','Email Alerts','Alerts via university email']].map(([k,l,s])=>(<div className="setrow" key={k}><div className="si"><h4>{l}</h4><p>{s}</p></div><div className={`tgl ${tog[k]?'on':''}`} onClick={()=>flip(k)}/></div>))}<div style={{marginTop:20}}/><div className="slbl">Security</div><div className="setrow"><div className="si"><h4>Two-Factor Authentication</h4><p>Adds extra login security</p></div><div className={`tgl ${tog.twofa?'on':''}`} onClick={()=>flip('twofa')}/></div></div><div className="card"><div className="slbl">System</div>{[['dark','Dark Mode','Use dark theme (default)'],['maint','Maintenance Mode','Restrict access (Admin only)']].map(([k,l,s])=>(<div className="setrow" key={k}><div className="si"><h4>{l}</h4><p>{s}</p></div><div className={`tgl ${tog[k]?'on':''}`} onClick={()=>flip(k)}/></div>))}<div style={{marginTop:20}}/><div className="slbl">Profile</div><div style={{display:'flex',alignItems:'center',gap:14,padding:'12px 0'}}><div style={{width:52,height:52,borderRadius:'50%',background:'linear-gradient(135deg,#1a3456,#254a70)',border:'2px solid var(--gold)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22}}>👤</div><div><div style={{fontWeight:600,color:'var(--cream)',fontSize:14}}>{user?.name||'Student'}</div><div style={{fontSize:12,color:'var(--muted)'}}>{user?.year} · {user?.program}</div><div style={{fontSize:12,color:'var(--gold)',marginTop:3}}>{user?.email}</div></div></div><button style={{marginTop:8,padding:'8px 18px',background:'var(--gold-dim)',border:'1px solid var(--border)',borderRadius:8,color:'var(--gold)',fontSize:12,cursor:'pointer',fontWeight:500}}>Edit Profile</button></div></div><div className="card" style={{marginTop:18}}><div className="ctitle">Laravel REST API — Integration Status <span className="csub">Ready for backend connection</span></div><div className="apibadges">{[['Authentication','Ready','var(--success)'],['Student Endpoint','Ready','var(--success)'],['Enrollment API','Pending','var(--gold)'],['Reports Service','Pending','var(--gold)'],['Payment Gateway','Not Configured','var(--danger)']].map(([n,s,c])=>(<div className="abadge" key={n}><div className="aname">{n}</div><div className="aval" style={{color:c}}>● {s}</div></div>))}</div><div className="apicode"><span style={{color:'var(--gold)'}}>Base URL:</span> https://api.yuem.edu.ph/v1<br/><span style={{color:'var(--gold)'}}>Auth:</span> Bearer Token (Laravel Sanctum)<br/><span style={{color:'var(--gold)'}}>Headers:</span> Accept: application/json · Content-Type: application/json</div></div></div>);}
+
+// ─── SIDEBAR ──────────────────────────────────────────────────────────────────
+const navGroups=[{label:'Main',items:[{id:'dashboard',icon:'⊞',label:'Dashboard'},{id:'courses',icon:'📚',label:'Student Courses'},{id:'enrollment',icon:'📋',label:'Enrollment',badge:3}]},{label:'Analytics',items:[{id:'reports',icon:'📊',label:'Reports & Analytics'}]},{label:'Account',items:[{id:'settings',icon:'⚙',label:'Settings'}]}];
+function Sidebar({page,setPage,onLogout,user}){return(<div className="sidebar"><div className="sbh"><div className="sbcrest">🎓</div><div className="sbbrand"><h2>Yuem University</h2><p>Enrollment System</p></div></div><nav className="sbnav">{navGroups.map(g=>(<div key={g.label}><div className="nglbl">{g.label}</div>{g.items.map(it=>(<div key={it.id} className={`ni ${page===it.id?'active':''}`} onClick={()=>setPage(it.id)}><span className="nico">{it.icon}</span>{it.label}{it.badge&&<span className="nbadge">{it.badge}</span>}</div>))}</div>))}</nav><div className="sbfoot"><div className="av">👤</div><div><div className="un">{user?.name?.split(' ')[0]||'Student'} {user?.name?.split(' ').slice(-1)[0]||''}</div><div className="ur">{user?.year} · {user?.program}</div></div><button className="logoutbtn" onClick={onLogout} title="Sign out">⏻</button></div></div>);}
+
+// ─── APP ──────────────────────────────────────────────────────────────────────
+const pInfo={dashboard:['Dashboard',"Welcome back! Here's your overview."],courses:['Student Courses','Browse and manage your enrolled courses.'],enrollment:['Enrollment','Add or drop courses for the current semester.'],reports:['Reports & Analytics','Academic and financial performance reports.'],settings:['Settings','Manage your account, preferences, and integrations.']};
+
+function App() {
+  const [auth, setAuth] = useState(false);
+  const [user, setUser] = useState(null);
+  const [page, setPage] = useState('dashboard');
+  const [toast, setToast] = useState(null);
+
+  const showToast = t => { setToast(t); };
+
+  if (!auth) return (
+    <>
+      <Login onLogin={u => { setUser(u); setAuth(true); }} showToast={showToast} />
+      <Toast toast={toast} onDone={() => setToast(null)} />
+    </>
+  );
+
+  const [title, sub] = pInfo[page];
+  return (
+    <div className="shell">
+      <Toast toast={toast} onDone={() => setToast(null)} />
+      <Sidebar page={page} setPage={setPage} onLogout={() => { setAuth(false); setUser(null); setPage('dashboard'); }} user={user} />
+      <main className="main">
+        <div className="topbar">
+          <div className="ptitle"><h1>{title}</h1><p>{sub}</p></div>
+          <div className="tactions">
+            <div className="srch"><span style={{color:'var(--muted)',fontSize:14}}>🔍</span><input placeholder="Search courses, students…"/></div>
+            <div className="ibtn">🔔<div className="ndot"/></div>
+            <div className="av" style={{cursor:'pointer',width:38,height:38,fontSize:16}}>👤</div>
+          </div>
+        </div>
+        {page==='dashboard'&&<Dashboard/>}
+        {page==='courses'&&<CoursesPage/>}
+        {page==='enrollment'&&<EnrollmentPage/>}
+        {page==='reports'&&<ReportsPage/>}
+        {page==='settings'&&<SettingsPage user={user}/>}
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

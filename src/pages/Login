@@ -1,0 +1,18 @@
+```jsx
+import { useNavigate } from "react-router-dom";
+
+export default function Login() {
+  const nav = useNavigate();
+
+  return (
+    <div className="login-root">
+      <div className="lcard">
+        <h2>Enrollment System</h2>
+        <button className="lbtn" onClick={() => nav("/dashboard")}>
+          Login
+        </button>
+      </div>
+    </div>
+  );
+}
+```

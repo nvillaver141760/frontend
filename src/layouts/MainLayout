@@ -1,0 +1,15 @@
+```jsx
+import Sidebar from "../components/Sidebar";
+import { Outlet } from "react-router-dom";
+
+export default function MainLayout() {
+  return (
+    <div className="shell">
+      <Sidebar />
+      <main className="main">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+```
